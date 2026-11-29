@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!129 &1
+PlayerSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 26
+  productGUID: 4f6a1b2c3d4e5f6a7b8c9d0e1f2a3b4c
+  companyName: PhysicsSimLab
+  productName: Unity2D Rope & Particle Lab
+  defaultScreenWidth: 1280
+  defaultScreenHeight: 720
+  runInBackground: 1
+  fullScreenMode: 3
+  resizableWindow: 1
+  activeInputHandler: 0
+  colorSpace: 0
+  defaultIsNativeResolution: 1
+  bundleVersion: 1.0.0
+  applicationIdentifier:
+    Standalone: com.physicssimlab.ropeparticlelab
