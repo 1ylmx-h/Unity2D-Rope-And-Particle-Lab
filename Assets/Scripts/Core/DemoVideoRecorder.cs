@@ -79,7 +79,7 @@ namespace RopeParticleLab.Core
                     _manager.RopeSim.ShowNodes = true;
                     _manager.RopeSim.ShowVelocityVectors = false;
                     _manager.RopeSim.WindStrength = 2.0f;
-                    _manager.SwitchMode(SimulationMode.RopeOnly);
+                    _manager.SwitchMode(LabSimulationMode.RopeOnly);
                     _manager.Obstacle.Position = new Vector2(cx + 1.8f, -1.0f);
                     _manager.Obstacle.SyncTransform();
                 }
@@ -165,7 +165,7 @@ namespace RopeParticleLab.Core
                     _stage = 3;
                     _manager.RopeSim.CutMode = false;
                     _manager.ParticleSim.CurrentPreset = ParticlePreset.Fountain;
-                    _manager.SwitchMode(SimulationMode.ParticleOnly);
+                    _manager.SwitchMode(LabSimulationMode.ParticleOnly);
                     _manager.Obstacle.Position = new Vector2(cx - 2.6f, 0.3f);
                     _manager.Obstacle.IsVisible = true;
                     _manager.Obstacle.SyncTransform();
@@ -258,7 +258,7 @@ namespace RopeParticleLab.Core
                     _manager.RopeSim.SolverType = RopeSolverType.VerletPBD;
                     _manager.RopeSim.CurrentPreset = RopePreset.SingleRope;
                     _manager.RopeSim.WindStrength = 3.2f;
-                    _manager.SwitchMode(SimulationMode.CombinedSparkler);
+                    _manager.SwitchMode(LabSimulationMode.CombinedSparkler);
                     _manager.RopeSim.ApplyImpulseWave(10.5f);
                 }
 

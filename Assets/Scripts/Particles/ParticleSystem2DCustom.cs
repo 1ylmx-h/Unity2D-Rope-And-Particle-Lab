@@ -480,9 +480,9 @@ namespace RopeParticleLab.Particles
         private void ExplodeFirework(Vector2 center, float hueSeed, byte pattern)
         {
             int count = pattern == 2 ? 96 : 120;
-            Color coreColor = Color.white;
-            Color mainColor = Color.HSVToRGB(hueSeed, 0.82f, 1f);
-            Color secondaryColor = Color.HSVToRGB((hueSeed + 0.16f) % 1f, 0.92f, 0.95f);
+            Color coreColor = Color.HSVToRGB(hueSeed, 0.45f, 1f);
+            Color mainColor = Color.HSVToRGB(hueSeed, 0.88f, 1f);
+            Color secondaryColor = Color.HSVToRGB((hueSeed + 0.16f) % 1f, 0.94f, 0.98f);
 
             for (int i = 0; i < count; i++)
             {

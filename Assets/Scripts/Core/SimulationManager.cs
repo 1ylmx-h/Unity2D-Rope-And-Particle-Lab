@@ -6,7 +6,7 @@ using RopeParticleLab.UI;
 
 namespace RopeParticleLab.Core
 {
-    public enum SimulationMode
+    public enum LabSimulationMode
     {
         RopeOnly = 0,
         ParticleOnly = 1,
@@ -21,7 +21,7 @@ namespace RopeParticleLab.Core
     public class SimulationManager : MonoBehaviour
     {
         [Header("Mode & Simulation Control")]
-        public SimulationMode CurrentMode = SimulationMode.RopeOnly;
+        public LabSimulationMode CurrentMode = LabSimulationMode.RopeOnly;
         public bool IsPaused = false;
         public float TimeScale = 1.0f;
 
@@ -143,14 +143,14 @@ namespace RopeParticleLab.Core
             GridRenderer.BuildGrid(PlayBounds, 1.0f);
         }
 
-        public void SwitchMode(SimulationMode mode)
+        public void SwitchMode(LabSimulationMode mode)
         {
             CurrentMode = mode;
 
             float cx = PlayBounds.center.x;
             switch (mode)
             {
-                case SimulationMode.RopeOnly:
+                case LabSimulationMode.RopeOnly:
                     RopeSim.SetRenderVisible(true);
                     ParticleSim.SetRenderVisible(false);
                     ParticleSim.ClearAllParticles();
@@ -160,7 +160,7 @@ namespace RopeParticleLab.Core
                     RopeSim.BuildPreset(RopeSim.CurrentPreset);
                     break;
 
-                case SimulationMode.ParticleOnly:
+                case LabSimulationMode.ParticleOnly:
                     RopeSim.SetRenderVisible(false);
                     ParticleSim.SetRenderVisible(true);
                     Obstacle.Position = new Vector2(cx + 0.8f, -0.4f);
@@ -169,7 +169,7 @@ namespace RopeParticleLab.Core
                     ParticleSim.ApplyPreset(ParticleSim.CurrentPreset, clearExisting: true);
                     break;
 
-                case SimulationMode.CombinedSparkler:
+                case LabSimulationMode.CombinedSparkler:
                     RopeSim.SetRenderVisible(true);
                     ParticleSim.SetRenderVisible(true);
                     ParticleSim.ClearAllParticles();
@@ -211,11 +211,11 @@ namespace RopeParticleLab.Core
                 obstacleGrabbed = Obstacle.HandleInput(mouseWorld, mouseOverUI);
             }
 
-            if (CurrentMode == SimulationMode.RopeOnly || CurrentMode == SimulationMode.CombinedSparkler)
+            if (CurrentMode == LabSimulationMode.RopeOnly || CurrentMode == LabSimulationMode.CombinedSparkler)
             {
                 RopeSim.HandleInput(mouseWorld, mouseOverUI, obstacleGrabbed);
             }
-            else if (CurrentMode == SimulationMode.ParticleOnly)
+            else if (CurrentMode == LabSimulationMode.ParticleOnly)
             {
                 ParticleSim.HandleInput(mouseWorld, mouseOverUI, obstacleGrabbed);
             }
@@ -227,7 +227,7 @@ namespace RopeParticleLab.Core
             else
             {
                 // 暂停期间拖动节点或障碍物仍实时刷新网格视觉
-                if (CurrentMode != SimulationMode.ParticleOnly)
+                if (CurrentMode != LabSimulationMode.ParticleOnly)
                 {
                     RopeSim.RebuildMeshes();
                 }
@@ -243,15 +243,15 @@ namespace RopeParticleLab.Core
         {
             switch (CurrentMode)
             {
-                case SimulationMode.RopeOnly:
+                case LabSimulationMode.RopeOnly:
                     RopeSim.StepSimulation(dt);
                     break;
 
-                case SimulationMode.ParticleOnly:
+                case LabSimulationMode.ParticleOnly:
                     ParticleSim.StepSimulation(dt, emitPresetParticles: true);
                     break;
 
-                case SimulationMode.CombinedSparkler:
+                case LabSimulationMode.CombinedSparkler:
                     RopeSim.StepSimulation(dt);
 
                     // 同步环境风力与重力，使火花与绳索受力一致
@@ -297,17 +297,17 @@ namespace RopeParticleLab.Core
             if (Input.GetKeyDown(KeyCode.Tab))
             {
                 int next = ((int)CurrentMode + 1) % 3;
-                SwitchMode((SimulationMode)next);
+                SwitchMode((LabSimulationMode)next);
             }
 
             // 数字键 1-4 快速切换当前模式的预设
-            if (CurrentMode == SimulationMode.RopeOnly || CurrentMode == SimulationMode.CombinedSparkler)
+            if (CurrentMode == LabSimulationMode.RopeOnly || CurrentMode == LabSimulationMode.CombinedSparkler)
             {
                 if (Input.GetKeyDown(KeyCode.Alpha1)) RopeSim.BuildPreset(RopePreset.SingleRope);
                 if (Input.GetKeyDown(KeyCode.Alpha2)) RopeSim.BuildPreset(RopePreset.SuspensionBridge);
                 if (Input.GetKeyDown(KeyCode.Alpha3)) RopeSim.BuildPreset(RopePreset.ClothCurtain);
             }
-            else if (CurrentMode == SimulationMode.ParticleOnly)
+            else if (CurrentMode == LabSimulationMode.ParticleOnly)
             {
                 if (Input.GetKeyDown(KeyCode.Alpha1)) SwitchParticlePreset(ParticlePreset.Fountain);
                 if (Input.GetKeyDown(KeyCode.Alpha2)) SwitchParticlePreset(ParticlePreset.FireAndEmbers);

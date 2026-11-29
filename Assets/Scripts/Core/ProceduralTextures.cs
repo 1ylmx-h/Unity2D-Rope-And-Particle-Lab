@@ -74,6 +74,15 @@ namespace RopeParticleLab.Core
             return tex;
         }
 
+        /// <summary>
+        /// GLSL 风格 smoothstep(edge0, edge1, x)：当 x <= edge0 返回 0，x >= edge1 返回 1。
+        /// </summary>
+        private static float SmoothStepRange(float edge0, float edge1, float x)
+        {
+            float t = Mathf.Clamp01((x - edge0) / Mathf.Max(1e-5f, edge1 - edge0));
+            return t * t * (3f - 2f * t);
+        }
+
         private static Texture2D CreateCircleTexture(int size, float edgeSoftness)
         {
             Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
@@ -92,7 +101,7 @@ namespace RopeParticleLab.Core
                     float dx = (x - half) / half;
                     float dy = (y - half) / half;
                     float r = Mathf.Sqrt(dx * dx + dy * dy);
-                    float alpha = 1f - Mathf.SmoothStep(1f - edgeSoftness, 1f, r);
+                    float alpha = 1f - SmoothStepRange(1f - edgeSoftness, 1f, r);
                     pixels[y * size + x] = new Color(1f, 1f, 1f, alpha);
                 }
             }
@@ -153,9 +162,9 @@ namespace RopeParticleLab.Core
                     float dy = (y - half) / half;
                     float r = Mathf.Sqrt(dx * dx + dy * dy);
 
-                    float fillAlpha = (1f - Mathf.SmoothStep(outerRadius - 0.04f, outerRadius, r)) * 0.24f;
-                    float ringIn = Mathf.SmoothStep(innerRadius - 0.04f, innerRadius + 0.02f, r);
-                    float ringOut = 1f - Mathf.SmoothStep(outerRadius - 0.03f, outerRadius + 0.02f, r);
+                    float fillAlpha = (1f - SmoothStepRange(outerRadius - 0.04f, outerRadius, r)) * 0.24f;
+                    float ringIn = SmoothStepRange(innerRadius - 0.04f, innerRadius + 0.02f, r);
+                    float ringOut = 1f - SmoothStepRange(outerRadius - 0.03f, outerRadius + 0.02f, r);
                     float ringAlpha = ringIn * ringOut;
 
                     float alpha = Mathf.Clamp01(Mathf.Max(fillAlpha, ringAlpha));

@@ -84,11 +84,15 @@ namespace RopeParticleLab.Editor
             if (summary.result == BuildResult.Succeeded)
             {
                 Debug.Log($"[Rope & Particle Lab] Build SUCCEEDED: {exePath} ({summary.totalSize / (1024f * 1024f):F1} MB)");
+                if (Application.isBatchMode || Environment.GetEnvironmentVariable("UNITY_AUTO_QUIT") == "1")
+                {
+                    EditorApplication.Exit(0);
+                }
             }
             else
             {
                 Debug.LogError($"[Rope & Particle Lab] Build FAILED: {summary.result} (errors={summary.totalErrors})");
-                if (Application.isBatchMode)
+                if (Application.isBatchMode || Environment.GetEnvironmentVariable("UNITY_AUTO_QUIT") == "1")
                 {
                     EditorApplication.Exit(1);
                 }

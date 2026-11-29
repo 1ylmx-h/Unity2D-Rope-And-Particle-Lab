@@ -164,21 +164,21 @@ namespace RopeParticleLab.UI
             float y = 14f;
 
             if (GUI.Button(new Rect(barX + 6f, y, btnW - 4f, 28f), "1. 2D 物理绳索",
-                Manager.CurrentMode == SimulationMode.RopeOnly ? _btnActiveStyle : _btnStyle))
+                Manager.CurrentMode == LabSimulationMode.RopeOnly ? _btnActiveStyle : _btnStyle))
             {
-                Manager.SwitchMode(SimulationMode.RopeOnly);
+                Manager.SwitchMode(LabSimulationMode.RopeOnly);
             }
 
             if (GUI.Button(new Rect(barX + 8f + btnW, y, btnW - 4f, 28f), "2. 2D 粒子系统",
-                Manager.CurrentMode == SimulationMode.ParticleOnly ? _btnActiveStyle : _btnStyle))
+                Manager.CurrentMode == LabSimulationMode.ParticleOnly ? _btnActiveStyle : _btnStyle))
             {
-                Manager.SwitchMode(SimulationMode.ParticleOnly);
+                Manager.SwitchMode(LabSimulationMode.ParticleOnly);
             }
 
             if (GUI.Button(new Rect(barX + 10f + btnW * 2f, y, btnW - 4f, 28f), "3. 绳索+粒子联动",
-                Manager.CurrentMode == SimulationMode.CombinedSparkler ? _btnActiveStyle : _btnStyle))
+                Manager.CurrentMode == LabSimulationMode.CombinedSparkler ? _btnActiveStyle : _btnStyle))
             {
-                Manager.SwitchMode(SimulationMode.CombinedSparkler);
+                Manager.SwitchMode(LabSimulationMode.CombinedSparkler);
             }
         }
 
@@ -187,11 +187,11 @@ namespace RopeParticleLab.UI
             string pauseTag = Manager.IsPaused ? " [已暂停]" : "";
             string stats = $"FPS: {Manager.SmoothedFps:F0}{pauseTag}\n";
 
-            if (Manager.CurrentMode == SimulationMode.RopeOnly)
+            if (Manager.CurrentMode == LabSimulationMode.RopeOnly)
             {
                 stats += $"质点: {Manager.RopeSim.NodeCount}  约束: {Manager.RopeSim.ActiveConstraintCount}";
             }
-            else if (Manager.CurrentMode == SimulationMode.ParticleOnly)
+            else if (Manager.CurrentMode == LabSimulationMode.ParticleOnly)
             {
                 stats += $"活跃粒子: {Manager.ParticleSim.ActiveParticleCount} / {ParticleSystem2DCustom.MaxParticles}";
             }
@@ -206,9 +206,9 @@ namespace RopeParticleLab.UI
 
         private void DrawControlPanel()
         {
-            float panelHeight = Mathf.Min(Screen.height - 96f, 560f);
-            _leftPanelRect = new Rect(12f, 54f, 276f, panelHeight);
-            _toggleBtnRect = new Rect(222f, 62f, 58f, 22f);
+            float panelHeight = Mathf.Min(Screen.height - 92f, 624f);
+            _leftPanelRect = new Rect(12f, 52f, 276f, panelHeight);
+            _toggleBtnRect = new Rect(222f, 60f, 58f, 22f);
 
             GUILayout.BeginArea(_leftPanelRect, _panelStyle);
 
@@ -239,9 +239,9 @@ namespace RopeParticleLab.UI
             }
             GUILayout.EndHorizontal();
 
-            GUILayout.Space(8f);
+            GUILayout.Space(4f);
 
-            if (Manager.CurrentMode == SimulationMode.RopeOnly || Manager.CurrentMode == SimulationMode.CombinedSparkler)
+            if (Manager.CurrentMode == LabSimulationMode.RopeOnly || Manager.CurrentMode == LabSimulationMode.CombinedSparkler)
             {
                 DrawRopeControls();
             }
@@ -250,7 +250,7 @@ namespace RopeParticleLab.UI
                 DrawParticleControls();
             }
 
-            GUILayout.Space(8f);
+            GUILayout.Space(4f);
             DrawObstacleControls();
 
             GUILayout.EndArea();
@@ -270,16 +270,16 @@ namespace RopeParticleLab.UI
                 rope.BuildPreset(RopePreset.ClothCurtain);
             GUILayout.EndHorizontal();
 
-            GUILayout.Space(6f);
+            GUILayout.Space(3f);
             GUILayout.Label("▸ 数值积分求解器", _sectionStyle);
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Verlet + PBD", rope.SolverType == RopeSolverType.VerletPBD ? _btnActiveStyle : _btnStyle, GUILayout.Height(24f)))
+            if (GUILayout.Button("Verlet + PBD", rope.SolverType == RopeSolverType.VerletPBD ? _btnActiveStyle : _btnStyle, GUILayout.Height(23f)))
                 rope.SolverType = RopeSolverType.VerletPBD;
-            if (GUILayout.Button("Euler 弹簧质点", rope.SolverType == RopeSolverType.SemiImplicitEuler ? _btnActiveStyle : _btnStyle, GUILayout.Height(24f)))
+            if (GUILayout.Button("Euler 弹簧质点", rope.SolverType == RopeSolverType.SemiImplicitEuler ? _btnActiveStyle : _btnStyle, GUILayout.Height(23f)))
                 rope.SolverType = RopeSolverType.SemiImplicitEuler;
             GUILayout.EndHorizontal();
 
-            GUILayout.Space(6f);
+            GUILayout.Space(3f);
             GUILayout.Label("▸ 物理参数", _sectionStyle);
             rope.Gravity = DrawSlider("重力加速度 (G)", rope.Gravity, -25f, 5f, "F1");
             rope.WindStrength = DrawSlider("阵风强度 (Wind)", rope.WindStrength, -10f, 10f, "F1");
@@ -295,7 +295,7 @@ namespace RopeParticleLab.UI
                 rope.SpringDamping = DrawSlider("弹簧内阻尼 (k_d)", rope.SpringDamping, 0.5f, 12f, "F1");
             }
 
-            GUILayout.Space(6f);
+            GUILayout.Space(3f);
             GUILayout.Label("▸ 交互与可视化", _sectionStyle);
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(rope.CutMode ? "剪刀模式: 开启" : "剪刀模式: 关闭", rope.CutMode ? _btnActiveStyle : _btnStyle, GUILayout.Height(24f)))
@@ -305,11 +305,11 @@ namespace RopeParticleLab.UI
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
-            rope.ShowTensionHeatmap = GUILayout.Toggle(rope.ShowTensionHeatmap, " 张力热力图", _labelStyle);
-            rope.ShowNodes = GUILayout.Toggle(rope.ShowNodes, " 显示质点", _labelStyle);
+            rope.ShowTensionHeatmap = DrawCheckToggle(rope.ShowTensionHeatmap, "张力热力图");
+            rope.ShowNodes = DrawCheckToggle(rope.ShowNodes, "显示质点");
             GUILayout.EndHorizontal();
 
-            rope.ShowVelocityVectors = GUILayout.Toggle(rope.ShowVelocityVectors, " 显示速度矢量箭头", _labelStyle);
+            rope.ShowVelocityVectors = DrawCheckToggle(rope.ShowVelocityVectors, "显示速度矢量箭头");
         }
 
         private void DrawParticleControls()
@@ -342,8 +342,8 @@ namespace RopeParticleLab.UI
 
             GUILayout.Space(4f);
             GUILayout.BeginHorizontal();
-            ps.VelocityStretch = GUILayout.Toggle(ps.VelocityStretch, " 速度拉伸尾迹", _labelStyle);
-            ps.EnableCollisions = GUILayout.Toggle(ps.EnableCollisions, " 边界碰撞", _labelStyle);
+            ps.VelocityStretch = DrawCheckToggle(ps.VelocityStretch, "速度拉伸尾迹");
+            ps.EnableCollisions = DrawCheckToggle(ps.EnableCollisions, "边界碰撞");
             GUILayout.EndHorizontal();
 
             GUILayout.Space(4f);
@@ -359,7 +359,7 @@ namespace RopeParticleLab.UI
         {
             Obstacle2D obs = Manager.Obstacle;
             GUILayout.Label("▸ 场景障碍物（可鼠标直接拖动）", _sectionStyle);
-            bool visible = GUILayout.Toggle(obs.IsVisible, " 启用圆形碰撞障碍物", _labelStyle);
+            bool visible = DrawCheckToggle(obs.IsVisible, "启用圆形碰撞障碍物");
             if (visible != obs.IsVisible)
             {
                 obs.IsVisible = visible;
@@ -377,6 +377,16 @@ namespace RopeParticleLab.UI
             }
         }
 
+        private bool DrawCheckToggle(bool value, string label)
+        {
+            string prefix = value ? "[✓] " : "[  ] ";
+            if (GUILayout.Button(prefix + label, value ? _btnActiveStyle : _btnStyle, GUILayout.Height(22f)))
+            {
+                return !value;
+            }
+            return value;
+        }
+
         private float DrawSlider(string label, float value, float min, float max, string format)
         {
             GUILayout.BeginHorizontal();
@@ -390,7 +400,7 @@ namespace RopeParticleLab.UI
         private void DrawBottomHintBar()
         {
             string hint;
-            if (Manager.CurrentMode == SimulationMode.RopeOnly || Manager.CurrentMode == SimulationMode.CombinedSparkler)
+            if (Manager.CurrentMode == LabSimulationMode.RopeOnly || Manager.CurrentMode == LabSimulationMode.CombinedSparkler)
             {
                 hint = "左键拖动：抓取绳索质点 / 拖动圆盘障碍物  |  右键点击质点：固定或解除锚点  |  按住 C + 左键拖拽：剪断绳索  |  Tab：切换模式  |  H：隐显面板";
             }
