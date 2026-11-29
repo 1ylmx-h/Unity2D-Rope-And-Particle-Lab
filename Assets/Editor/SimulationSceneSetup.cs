@@ -1,7 +1,11 @@
 #if UNITY_EDITOR
+using System;
+using System.IO;
 using UnityEditor;
+using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using RopeParticleLab.Core;
 
@@ -9,7 +13,7 @@ namespace RopeParticleLab.Editor
 {
     /// <summary>
     /// Unity 编辑器辅助工具：
-    /// 菜单栏提供一键打开/重建主仿真场景功能，方便演示与调试。
+    /// 菜单栏提供一键打开/重建主仿真场景与命令行打包 Windows 演示程序功能。
     /// </summary>
     public static class SimulationSceneSetup
     {
@@ -18,7 +22,7 @@ namespace RopeParticleLab.Editor
         [MenuItem("Tools/Rope & Particle Lab/Open Main Simulation Scene")]
         public static void OpenMainScene()
         {
-            if (System.IO.File.Exists(MainScenePath))
+            if (File.Exists(MainScenePath))
             {
                 EditorSceneManager.OpenScene(MainScenePath);
             }
@@ -49,6 +53,78 @@ namespace RopeParticleLab.Editor
             EditorSceneManager.SaveScene(scene, MainScenePath);
             AssetDatabase.Refresh();
             Debug.Log("[Rope & Particle Lab] MainSimulation.unity rebuilt successfully.");
+        }
+
+        [MenuItem("Tools/Rope & Particle Lab/Build Windows Demo")]
+        public static void BuildWindowsDemo()
+        {
+            EnsureAlwaysIncludedShader("Sprites/Default");
+            EnsureAlwaysIncludedShader("RopeParticleLab/Particle2DAdditive");
+
+            if (!File.Exists(MainScenePath))
+            {
+                RebuildMainScene();
+            }
+
+            string buildDir = Path.Combine(Directory.GetCurrentDirectory(), "Builds", "Win64");
+            Directory.CreateDirectory(buildDir);
+            string exePath = Path.Combine(buildDir, "RopeParticleLab.exe");
+
+            BuildPlayerOptions opts = new BuildPlayerOptions
+            {
+                scenes = new[] { MainScenePath },
+                locationPathName = exePath,
+                target = BuildTarget.StandaloneWindows64,
+                options = BuildOptions.None
+            };
+
+            BuildReport report = BuildPipeline.BuildPlayer(opts);
+            BuildSummary summary = report.summary;
+
+            if (summary.result == BuildResult.Succeeded)
+            {
+                Debug.Log($"[Rope & Particle Lab] Build SUCCEEDED: {exePath} ({summary.totalSize / (1024f * 1024f):F1} MB)");
+            }
+            else
+            {
+                Debug.LogError($"[Rope & Particle Lab] Build FAILED: {summary.result} (errors={summary.totalErrors})");
+                if (Application.isBatchMode)
+                {
+                    EditorApplication.Exit(1);
+                }
+            }
+        }
+
+        private static void EnsureAlwaysIncludedShader(string shaderName)
+        {
+            Shader shader = Shader.Find(shaderName);
+            if (shader == null)
+            {
+                Debug.LogWarning($"[Rope & Particle Lab] Shader not found: {shaderName}");
+                return;
+            }
+
+            UnityEngine.Object graphicsSettingsObj = AssetDatabase.LoadAssetAtPath<GraphicsSettings>("ProjectSettings/GraphicsSettings.asset");
+            if (graphicsSettingsObj == null) return;
+
+            SerializedObject serialized = new SerializedObject(graphicsSettingsObj);
+            SerializedProperty arrayProp = serialized.FindProperty("m_AlwaysIncludedShaders");
+            if (arrayProp == null) return;
+
+            for (int i = 0; i < arrayProp.arraySize; i++)
+            {
+                if (arrayProp.GetArrayElementAtIndex(i).objectReferenceValue == shader)
+                {
+                    return;
+                }
+            }
+
+            int newIdx = arrayProp.arraySize;
+            arrayProp.InsertArrayElementAtIndex(newIdx);
+            arrayProp.GetArrayElementAtIndex(newIdx).objectReferenceValue = shader;
+            serialized.ApplyModifiedProperties();
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[Rope & Particle Lab] Added shader to AlwaysIncludedShaders: {shaderName}");
         }
     }
 }

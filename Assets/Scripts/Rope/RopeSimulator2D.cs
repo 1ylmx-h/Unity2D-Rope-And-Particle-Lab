@@ -69,6 +69,7 @@ namespace RopeParticleLab.Rope
         private bool _isCuttingDrag;
         private Vector2 _cutStartWorld;
         private Vector2 _cutCurrentWorld;
+        private float _scriptedCutDisplayTimer;
 
         // 合批动态网格渲染组件
         private Mesh _ropeMesh;
@@ -341,6 +342,37 @@ namespace RopeParticleLab.Rope
         }
 
         /// <summary>
+        /// 演示模式脚本接口：沿指定线段剪断绳索并短时显示红色切割轨迹。
+        /// </summary>
+        public void ScriptedCutLine(Vector2 p1, Vector2 p2)
+        {
+            CutSegmentsAlongLine(p1, p2);
+            _cutStartWorld = p1;
+            _cutCurrentWorld = p2;
+            _scriptedCutDisplayTimer = 0.25f;
+        }
+
+        /// <summary>
+        /// 演示模式脚本接口：抓取指定索引质点移动到目标位置。
+        /// </summary>
+        public void ScriptedPullNode(int nodeIndex, Vector2 targetPos, bool release = false)
+        {
+            if (release || nodeIndex < 0 || nodeIndex >= _nodes.Count)
+            {
+                _draggedNode = null;
+                return;
+            }
+
+            RopeNode n = _nodes[nodeIndex];
+            _draggedNode = n;
+            Vector2 clamped = ClampToBounds(targetPos);
+            Vector2 delta = clamped - n.Position;
+            n.Position = clamped;
+            n.PrevPosition = clamped - delta * 0.5f;
+            n.Velocity = delta / Mathf.Max(Time.deltaTime, 0.016f) * 0.5f;
+        }
+
+        /// <summary>
         /// 推进一帧物理仿真（固定步长或外部暂停控制）。
         /// </summary>
         public void StepSimulation(float dt)
@@ -349,6 +381,7 @@ namespace RopeParticleLab.Rope
 
             dt = Mathf.Min(dt, 0.033f);
             _simTime += dt;
+            if (_scriptedCutDisplayTimer > 0f) _scriptedCutDisplayTimer -= dt;
 
             if (SolverType == RopeSolverType.VerletPBD)
             {
@@ -792,7 +825,7 @@ namespace RopeParticleLab.Rope
             }
 
             // 2. 剪刀工具轨迹线
-            if (_isCuttingDrag)
+            if (_isCuttingDrag || _scriptedCutDisplayTimer > 0f)
             {
                 Color cutColor = new Color(1f, 0.25f, 0.35f, 0.9f);
                 AddThickLineQuad(_cutStartWorld, _cutCurrentWorld, 0.035f, cutColor);

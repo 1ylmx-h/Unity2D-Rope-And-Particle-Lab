@@ -70,6 +70,7 @@ namespace RopeParticleLab.Core
         private void Start()
         {
             SwitchMode(CurrentMode);
+            DemoVideoRecorder.AttachIfRequested(this);
         }
 
         private void SetupCamera()

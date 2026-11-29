@@ -54,6 +54,23 @@ namespace RopeParticleLab.Particles
         private bool _mouseAttractorActive;
         private bool _mouseRepulsorActive;
         private Vector2 _mouseForcePos;
+        private bool _scriptedForceOverride;
+
+        public void SetScriptedForce(bool enabled, bool attractor, bool repulsor, Vector2 worldPos)
+        {
+            _scriptedForceOverride = enabled;
+            if (enabled)
+            {
+                _mouseAttractorActive = attractor;
+                _mouseRepulsorActive = repulsor;
+                _mouseForcePos = worldPos;
+            }
+        }
+
+        public void ExplodeFireworkAt(Vector2 center, float hueSeed, byte pattern)
+        {
+            ExplodeFirework(center, hueSeed, pattern);
+        }
 
         // 合批动态渲染网格
         private GameObject _renderObj;
@@ -188,6 +205,8 @@ namespace RopeParticleLab.Particles
         /// </summary>
         public void HandleInput(Vector2 mouseWorld, bool mouseOverUI, bool obstacleGrabbed)
         {
+            if (_scriptedForceOverride) return;
+
             _mouseAttractorActive = false;
             _mouseRepulsorActive = false;
 
